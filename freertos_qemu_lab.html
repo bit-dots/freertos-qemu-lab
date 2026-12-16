@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreeRTOS QEMU Lab — 方案确认书</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --accent: #0969da;
+    --accent-soft: #ddf4ff;
+    --code-bg: #0d1117;
+    --code-text: #e6edf3;
+    --warn-bg: #fff8c5;
+    --warn-border: #d4a72c;
+    --ok-bg: #dafbe1;
+    --ok-border: #1a7f37;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #0d1117 0%, #1f6feb 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 36px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 24px rgba(13, 17, 23, 0.18);
+  }
+  header.hero h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    letter-spacing: 0.5px;
+  }
+  header.hero p {
+    margin: 4px 0;
+    opacity: 0.92;
+    font-size: 15px;
+  }
+  .badge-row { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 12.5px;
+  }
+  nav.toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { margin: 4px 0; break-inside: avoid; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+  }
+  section h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    border-bottom: 2px solid var(--accent-soft);
+    padding-bottom: 8px;
+  }
+  section h3 {
+    margin: 22px 0 8px;
+    font-size: 16.5px;
+    color: #24292f;
+  }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: #eff2f5;
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14.5px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f0f4f8;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fbfcfd; }
+  .note, .warn, .ok {
+    border-left: 4px solid;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14.5px;
+  }
+  .note { background: var(--accent-soft); border-color: var(--accent); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .ok { background: var(--ok-bg); border-color: var(--ok-border); }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 760px) {
+    .two-col { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 36px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>FreeRTOS QEMU Lab</h1>
+  <p>从零搭建的 FreeRTOS 学习实验工程 · 方案确认书</p>
+  <p>目标平台：QEMU <code style="background:rgba(255,255,255,0.18);color:#fff;">mps2-an385</code>（Cortex-M3）</p>
+  <div class="badge-row">
+    <span class="badge">FreeRTOS 202406.05 LTS</span>
+    <span class="badge">CMake + Ninja</span>
+    <span class="badge">VSCode + Cortex-Debug</span>
+    <span class="badge">Windows / macOS 双平台</span>
+    <span class="badge">环境搭建阶段</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">项目定位与决策摘要</a></li>
+    <li><a href="#structure">工程目录结构</a></li>
+    <li><a href="#files">文件职责说明</a></li>
+    <li><a href="#toolchain">双平台工具链安装</a></li>
+    <li><a href="#cmake">CMake 配置要点</a></li>
+    <li><a href="#vscode">VSCode 与 Cortex-Debug</a></li>
+    <li><a href="#config">FreeRTOSConfig.h 最小集合</a></li>
+    <li><a href="#acceptance">环境搭建验收标准</a></li>
+    <li><a href="#examples">后续示例组织方式</a></li>
+    <li><a href="#git">Git 提交建议</a></li>
+    <li><a href="#porting">移植到 STM32F103 的说明</a></li>
+  </ol>
+</nav>
+
+<section id="overview">
+  <h2>1. 项目定位与决策摘要</h2>
+  <p>
+    <strong>freertos-qemu-lab</strong> 是一个从零搭建的 FreeRTOS 学习实验工程。
+    核心目标是：在不依赖真实硬件的前提下，通过 QEMU 仿真 Cortex-M3 目标，
+    亲手完成内核引入、配置、构建、调试链路的搭建，并按章节组织大量小示例。
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>决策项</th><th>确认结果</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>项目名</td>
+        <td><code>freertos-qemu-lab</code></td>
+        <td>README 标题：FreeRTOS QEMU Lab；CMake project 名：<code>freertos_qemu_lab</code></td>
+      </tr>
+      <tr>
+        <td>开发主线目标</td>
+        <td>QEMU <code>mps2-an385</code> / Cortex-M3</td>
+        <td>与官方 <code>CORTEX_MPS2_QEMU_IAR_GCC</code> 演示一致，启动文件、链接脚本、CMSIS 头文件可直接复用官方版本</td>
+      </tr>
+      <tr>
+        <td>FreeRTOS 版本</td>
+        <td><strong>202406.05 LTS</strong></td>
+        <td>手动引入 <code>FreeRTOS/Source</code>；该 LTS 包不含示例工程，正好由自己组织</td>
+      </tr>
+      <tr>
+        <td>构建系统</td>
+        <td>CMake + Ninja + <code>CMakePresets.json</code></td>
+        <td>一份 CMake 配置覆盖 Windows 与 macOS，平台差异收敛到预设与工具链文件</td>
+      </tr>
+      <tr>
+        <td>编辑器 / 调试</td>
+        <td>VSCode + CMake Tools + Cortex-Debug</td>
+        <td>Cortex-Debug 以 <code>servertype: qemu</code> 直连 QEMU GDB Server</td>
+      </tr>
+      <tr>
+        <td>宿主机平台</td>
+        <td>macOS（Apple Silicon M3）与 Windows</td>
+        <td>macOS 工具链手动按需安装；Windows 使用 PowerShell，安装 Ninja + CMake + QEMU + ARM 工具链</td>
+      </tr>
+      <tr>
+        <td>启动文件 / 链接脚本</td>
+        <td>复用官方，不重复造轮子</td>
+        <td>放入 <code>bsp/mps2-an385/</code>，但需通读并加注释，理解向量表与内存布局</td>
+      </tr>
+      <tr>
+        <td>UART 打印驱动</td>
+        <td>需要时自己写</td>
+        <td>环境搭建阶段不强制实现；后续需要打印时，在 <code>bsp/mps2-an385/uart.c</code> 写最小轮询发送驱动</td>
+      </tr>
+      <tr>
+        <td>示例组织</td>
+        <td><code>examples/&lt;阶段&gt;/</code>，每个示例独立可执行目标</td>
+        <td>每个示例有自己的 <code>main.c</code> 与 <code>CMakeLists.txt</code>，从根上避免符号冲突</td>
+      </tr>
+      <tr>
+        <td>环境搭建阶段范围</td>
+        <td><strong>理解 B：内核打通</strong></td>
+        <td>编译并链接 FreeRTOS 内核、port 层、启动文件，<code>main</code> 只启动调度器、不创建业务任务；不写示例 Demo</td>
+      </tr>
+      <tr>
+        <td>GitHub Actions CI</td>
+        <td>暂不需要</td>
+        <td>后续有需要再补充</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>关于 FreeRTOSConfig.h：</strong>
+    官方确实提供了参考来源——<code>FreeRTOS-Kernel</code> 仓库的
+    <code>examples/template_configuration/FreeRTOSConfig.h</code> 通用模板，
+    以及官方 <code>CORTEX_MPS2_QEMU_IAR_GCC</code> 演示中针对 mps2-an385 的
+    <code>FreeRTOSConfig.h</code>。但官方明确说明该文件是<strong>特定于应用程序</strong>的，
+    应放在应用目录而非内核目录。因此本方案的做法是：
+    <strong>参考官方文件，手写一份只含最小必要宏的 <code>config/FreeRTOSConfig.h</code></strong>，
+    后续每学一章按需添加宏。
+  </div>
+</section>
+
+<section id="structure">
+  <h2>2. 工程目录结构</h2>
+  <pre><code>freertos-qemu-lab/
+│
+├── CMakeLists.txt                  # 根构建脚本：工程定义、子目录组织、全局选项
+├── CMakePresets.json               # 跨平台构建预设（Windows / macOS）
+├── README.md                       # 双平台安装、构建、调试说明
+├── .gitignore
+│
+├── cmake/
+│   └── arm-none-eabi.cmake         # 交叉编译工具链文件
+│
+├── bsp/
+│   └── mps2-an385/
+│       ├── CMakeLists.txt          # 定义 bsp_mps2 静态库
+│       ├── startup_gcc.c           # 复用官方：向量表、Reset_Handler
+│       ├── mps2_an385.ld           # 复用官方：FLASH / RAM 内存布局
+│       ├── system_mps2.c           # 复用官方：SystemInit 等
+│       ├── include/                # 复用官方 CMSIS / CMSDK 设备头文件
+│       │   ├── CMSDK_CM3.h
+│       │   ├── core_cm3.h
+│       │   └── ...
+│       └── uart.c                  # 【后续按需自己写】最小轮询发送驱动
+│
+├── config/
+│   └── FreeRTOSConfig.h            # 【自己写】最小可用内核配置
+│
+├── FreeRTOS/
+│   ├── CMakeLists.txt              # 【自己写】内核静态库构建描述
+│   └── Source/                     # 【手动引入】FreeRTOS 202406.05 LTS 内核源码
+│       ├── include/
+│       ├── portable/
+│       │   ├── GCC/ARM_CM3/        # Cortex-M3 port 层
+│       │   └── MemMang/heap_4.c
+│       ├── tasks.c
+│       ├── queue.c
+│       ├── list.c
+│       ├── timers.c
+│       └── ...
+│
+├── examples/                       # 学习示例区（环境阶段先预留，不写业务 Demo）
+│   └── .gitkeep
+│
+└── .vscode/
+    └── launch.json                 # Cortex-Debug 调试配置
+</code></pre>
+
+  <div class="warn">
+    <strong>说明：</strong>
+    <code>FreeRTOS/Source/</code> 内是官方内核源码，原样引入；
+    <code>FreeRTOS/CMakeLists.txt</code> 是本项目自己编写的构建描述，用于把内核编译成静态库
+    <code>freertos_kernel</code>。二者职责不同，不要混淆。
+  </div>
+</section>
+
+<section id="files">
+  <h2>3. 文件职责说明</h2>
+  <table>
+    <thead>
+      <tr><th>文件 / 目录</th><th>来源</th><th>职责与学习要点</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>FreeRTOS/Source/</code></td>
+        <td>官方 202406.05 LTS，手动引入</td>
+        <td>内核源码。重点阅读 <code>tasks.c</code>、<code>queue.c</code>、<code>list.c</code>，以及 <code>portable/GCC/ARM_CM3/port.c</code></td>
+      </tr>
+      <tr>
+        <td><code>FreeRTOS/CMakeLists.txt</code></td>
+        <td>自己写</td>
+        <td>把内核编译为静态库 <code>freertos_kernel</code>，指定头文件路径与移植层路径</td>
+      </tr>
+      <tr>
+        <td><code>config/FreeRTOSConfig.h</code></td>
+        <td>自己写（参考官方）</td>
+        <td>内核裁剪与配置核心。环境阶段只写最小宏集合，后续按章节扩展</td>
+      </tr>
+      <tr>
+        <td><code>bsp/mps2-an385/startup_gcc.c</code></td>
+        <td>复用官方演示</td>
+        <td>向量表、<code>Reset_Handler</code>。重点理解 <code>SVC_Handler</code> / <code>PendSV_Handler</code> / <code>SysTick_Handler</code> 如何与 FreeRTOS port 层对接</td>
+      </tr>
+      <tr>
+        <td><code>bsp/mps2-an385/mps2_an385.ld</code></td>
+        <td>复用官方演示</td>
+        <td>定义 FLASH / RAM 区域、<code>.text</code> / <code>.data</code> / <code>.bss</code> 段、<code>_estack</code> 栈顶符号</td>
+      </tr>
+      <tr>
+        <td><code>bsp/mps2-an385/system_mps2.c</code></td>
+        <td>复用官方演示</td>
+        <td>提供 <code>SystemInit</code> 等基础初始化，供启动文件调用</td>
+      </tr>
+      <tr>
+        <td><code>bsp/mps2-an385/include/</code></td>
+        <td>复用官方 CMSIS / CMSDK</td>
+        <td>设备寄存器定义与 Cortex-M3 内核头文件</td>
+      </tr>
+      <tr>
+        <td><code>bsp/mps2-an385/uart.c</code></td>
+        <td>后续自己写</td>
+        <td>最小轮询发送驱动，用于 <code>printf</code> 或简单输出；环境阶段可不存在</td>
+      </tr>
+      <tr>
+        <td><code>CMakeLists.txt</code>（根）</td>
+        <td>自己写</td>
+        <td>组织 <code>freertos_kernel</code>、<code>bsp_mps2</code>、示例目标；设置全局编译选项</td>
+      </tr>
+      <tr>
+        <td><code>CMakePresets.json</code></td>
+        <td>自己写</td>
+        <td>定义 <code>mps2-debug</code> 等预设，统一 Windows / macOS 的构建入口</td>
+      </tr>
+      <tr>
+        <td><code>cmake/arm-none-eabi.cmake</code></td>
+        <td>自己写</td>
+        <td>指定交叉编译器、目标架构、编译标志</td>
+      </tr>
+      <tr>
+        <td><code>.vscode/launch.json</code></td>
+        <td>自己写</td>
+        <td>Cortex-Debug 配置，启动 QEMU 并连接 GDB Server</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="toolchain">
+  <h2>4. 双平台工具链安装</h2>
+
+  <h3>4.1 macOS（Apple Silicon M3）</h3>
+  <p>使用 Homebrew 按需安装。ARM 工具链必须使用 <code>--cask</code>，不要用精简的 formula。</p>
+  <pre><code>brew install cmake ninja qemu
+brew install --cask gcc-arm-embedded</code></pre>
+  <p>安装后确认工具链在 <code>PATH</code> 中。Homebrew 在 Apple Silicon 上默认前缀为 <code>/opt/homebrew</code>；cask 安装的 ARM 工具链可能位于 <code>/Applications/ArmGNUToolchain/</code> 下，需要按实际安装位置把其 <code>bin</code> 目录加入 <code>PATH</code>。</p>
+
+  <h3>4.2 Windows（PowerShell）</h3>
+  <p>CMake、Ninja、QEMU 可通过 winget 或官网安装包安装；ARM 工具链建议从 ARM 官方下载 <code>gcc-arm-none-eabi</code> Windows 安装包，安装后把 <code>bin</code> 目录加入系统 <code>PATH</code>。</p>
+  <pre><code>winget install --id Kitware.CMake -e
+winget install --id Ninja-build.Ninja -e
+winget install --id SoftwareFreedomConservancy.QEMU -e</code></pre>
+  <p>如果 winget 的包 ID 与当前源不一致，可直接从 QEMU 官网下载安装包。ARM 工具链安装完成后，在 PowerShell 中执行 <code>arm-none-eabi-gcc --version</code> 确认可用。</p>
+
+  <h3>4.3 双平台验证命令</h3>
+  <pre><code>arm-none-eabi-gcc --version
+cmake --version
+ninja --version
+qemu-system-arm --version</code></pre>
+
+  <div class="note">
+    <strong>跨平台关键：</strong>
+    两个平台都保证 <code>arm-none-eabi-gcc</code>、<code>cmake</code>、<code>ninja</code>、
+    <code>qemu-system-arm</code> 在 <code>PATH</code> 中可解析。
+    这样 <code>CMakePresets.json</code> 和 <code>launch.json</code> 中的命令可以使用裸名称，
+    无需写死绝对路径。
+  </div>
+</section>
+
+<section id="cmake">
+  <h2>5. CMake 配置要点</h2>
+
+  <h3>5.1 工具链文件 <code>cmake/arm-none-eabi.cmake</code></h3>
+  <pre><code>set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+set(CMAKE_C_COMPILER arm-none-eabi-gcc)
+set(CMAKE_ASM_COMPILER arm-none-eabi-gcc)
+set(CMAKE_CXX_COMPILER arm-none-eabi-g++)
+set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
+set(CMAKE_SIZE arm-none-eabi-size)</code></pre>
+
+  <h3>5.2 根 <code>CMakeLists.txt</code> 要点</h3>
+  <ul>
+    <li>设置 <code>CMAKE_TOOLCHAIN_FILE</code> 指向 <code>cmake/arm-none-eabi.cmake</code>（也可在预设中指定）。</li>
+    <li>定义全局编译选项：<code>-mcpu=cortex-m3 -mthumb -ffreestanding -Os -g3 -ffunction-sections -fdata-sections -Wall</code>。</li>
+    <li>通过 <code>add_subdirectory(FreeRTOS)</code> 引入内核静态库。</li>
+    <li>通过 <code>add_subdirectory(bsp/mps2-an385)</code> 引入板级支持库。</li>
+    <li>通过变量控制示例构建范围，例如 <code>BUILD_EXAMPLES</code>：环境阶段可以不构建任何示例，只构建一个占位可执行目标用于验收。</li>
+    <li>最终可执行目标链接选项包含：<code>-T bsp/mps2-an385/mps2_an385.ld -nostartfiles -specs=nano.specs -Wl,--gc-sections</code>。</li>
+  </ul>
+
+  <div class="warn">
+    <strong>关于链接标志：</strong>
+    <code>-nostartfiles</code> 避免使用 GCC 默认启动文件，因为 <code>startup_gcc.c</code> 已提供
+    <code>Reset_Handler</code>。若后续使用 <code>printf</code> 时链接器报告
+    <code>_write</code> 等系统调用未定义，可补充 <code>-specs=nosys.specs</code>，
+    或在 <code>uart.c</code> 中自行实现最小 syscall 桩。
+  </div>
+
+  <h3>5.3 内核静态库 <code>FreeRTOS/CMakeLists.txt</code> 要点</h3>
+  <p>源文件至少包含：<code>tasks.c</code>、<code>list.c</code>、<code>queue.c</code>、<code>portable/GCC/ARM_CM3/port.c</code>、<code>portable/MemMang/heap_4.c</code>。若开启 <code>configUSE_TIMERS</code>，再加入 <code>timers.c</code>。</p>
+  <pre><code>add_library(freertos_kernel STATIC
+    Source/tasks.c
+    Source/list.c
+    Source/queue.c
+    Source/portable/GCC/ARM_CM3/port.c
+    Source/portable/MemMang/heap_4.c
+)
+
+target_include_directories(freertos_kernel PUBLIC
+    Source/include
+    Source/portable/GCC/ARM_CM3
+    ${CMAKE_SOURCE_DIR}/config
+)</code></pre>
+
+  <h3>5.4 <code>CMakePresets.json</code> 示例</h3>
+  <pre><code>{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "mps2-debug",
+      "displayName": "MPS2-AN385 Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/mps2-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/arm-none-eabi.cmake",
+        "TARGET_BOARD": "mps2-an385"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "mps2-debug",
+      "configurePreset": "mps2-debug"
+    }
+  ]
+}</code></pre>
+  <p>Windows 与 macOS 共用同一预设；只要两个平台的工具链都在 <code>PATH</code> 中，无需为平台复制不同预设。</p>
+</section>
+
+<section id="vscode">
+  <h2>6. VSCode 与 Cortex-Debug</h2>
+  <p>安装扩展：<strong>CMake Tools</strong>、<strong>Cortex-Debug</strong>。在 VSCode 底部状态栏选择 <code>mps2-debug</code> 预设并构建，然后使用以下调试配置。</p>
+
+  <pre><code>{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug mps2-an385 (QEMU)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "qemu",
+      "cwd": "${workspaceFolder}",
+      "executable": "${command:cmake.launchTargetPath}",
+      "device": "mps2-an385",
+      "runToEntryPoint": "main",
+      "serverpath": "qemu-system-arm",
+      "serverArgs": [
+        "-machine", "mps2-an385",
+        "-cpu", "cortex-m3",
+        "-nographic",
+        "-serial", "stdio"
+      ],
+      "showDevDebugOutput": false
+    }
+  ]
+}</code></pre>
+
+  <div class="note">
+    <strong>关于 <code>-kernel</code> 参数：</strong>
+    不同版本的 Cortex-Debug 对 QEMU 的 <code>-kernel</code> 参数处理方式可能不同。
+    如果启动后 QEMU 没有加载 ELF，可在 <code>serverArgs</code> 中显式补充：
+    <code>"-kernel", "${command:cmake.launchTargetPath}"</code>。
+    GDB Server 端口由 Cortex-Debug 管理，无需手写 <code>-s -S</code>。
+  </div>
+
+  <p>调试时可用的关键观察点：</p>
+  <ul>
+    <li>在 <code>vTaskStartScheduler</code> 处设断点，单步进入 <code>xPortStartScheduler</code>，观察 SysTick / PendSV 初始化。</li>
+    <li>调度器启动后暂停，查看 <code>pxCurrentTCB</code> 指向的 TCB 结构。</li>
+    <li>在 <code>SVC_Handler</code>、<code>PendSV_Handler</code> 处设断点，观察任务切换路径。</li>
+  </ul>
+</section>
+
+<section id="config">
+  <h2>7. FreeRTOSConfig.h 最小集合（环境搭建阶段）</h2>
+  <p>以下宏足以让内核编译、链接并启动调度器。具体数值以官方 <code>CORTEX_MPS2_QEMU_IAR_GCC</code> 演示中的 <code>FreeRTOSConfig.h</code> 为参考进行核对。</p>
+
+  <table>
+    <thead>
+      <tr><th>宏</th><th>建议值 / 说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>configCPU_CLOCK_HZ</code></td><td>按 mps2-an385 参考时钟填写，常见为 25000000；以官方演示值为准</td></tr>
+      <tr><td><code>configTICK_RATE_HZ</code></td><td>1000（1 ms 一个 tick）</td></tr>
+      <tr><td><code>configMAX_PRIORITIES</code></td><td>5</td></tr>
+      <tr><td><code>configMINIMAL_STACK_SIZE</code></td><td>128（单位：字）</td></tr>
+      <tr><td><code>configTOTAL_HEAP_SIZE</code></td><td>例如 16 * 1024，按需调整</td></tr>
+      <tr><td><code>configUSE_PREEMPTION</code></td><td>1</td></tr>
+      <tr><td><code>configUSE_IDLE_HOOK</code></td><td>0</td></tr>
+      <tr><td><code>configUSE_TICK_HOOK</code></td><td>0</td></tr>
+      <tr><td><code>configSUPPORT_DYNAMIC_ALLOCATION</code></td><td>1</td></tr>
+      <tr><td><code>configSUPPORT_STATIC_ALLOCATION</code></td><td>0</td></tr>
+      <tr><td>tick 类型宏</td><td>按 202406.05 LTS 对应内核版本的官方模板确认；V11 系列使用 <code>configTICK_TYPE_WIDTH_IN_BITS</code></td></tr>
+      <tr><td><code>configPRIO_BITS</code></td><td>按 mps2-an385 的 NVIC 优先级位数填写，参考官方演示</td></tr>
+      <tr><td><code>configKERNEL_INTERRUPT_PRIORITY</code></td><td>参考官方演示的 Cortex-M3 配置</td></tr>
+      <tr><td><code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code></td><td>参考官方演示，需与 NVIC 优先级分组匹配</td></tr>
+      <tr><td><code>configASSERT</code></td><td>定义一个断言宏，便于调试阶段捕获配置错误</td></tr>
+      <tr><td>中断处理函数映射</td><td><code>#define vPortSVCHandler SVC_Handler</code>、<code>#define xPortPendSVHandler PendSV_Handler</code>、<code>#define xPortSysTickHandler SysTick_Handler</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>版本差异提醒：</strong>
+    202406.05 LTS 对应的内核版本为 V11 系列，部分宏名与旧版 V10 有差异。
+    编写 <code>FreeRTOSConfig.h</code> 时，请以该 LTS 包内
+    <code>examples/template_configuration/FreeRTOSConfig.h</code> 和官方
+    <code>CORTEX_MPS2_QEMU_IAR_GCC</code> 演示中的配置为对照，
+    避免直接套用旧版教程中的宏名。
+  </div>
+</section>
+
+<section id="acceptance">
+  <h2>8. 环境搭建验收标准（理解 B：内核打通）</h2>
+  <p>环境搭建阶段不写业务 Demo，但需要完成以下链路验证：</p>
+  <ol>
+    <li>CMake 使用 <code>mps2-debug</code> 预设配置成功，生成 Ninja 构建文件。</li>
+    <li><code>arm-none-eabi-gcc</code> 成功编译 <code>freertos_kernel</code>、<code>bsp_mps2</code> 与占位可执行目标。</li>
+    <li>链接器使用 <code>mps2_an385.ld</code> 成功生成 <code>.elf</code>，无未定义符号。</li>
+    <li><code>arm-none-eabi-size</code> 输出的 text / data / bss 大小合理。</li>
+    <li>Cortex-Debug 启动 QEMU，调试器能够停在 <code>main</code>，并继续运行到调度器启动。</li>
+    <li>启动调度器后不触发 HardFault；暂停时能够观察到 <code>pxCurrentTCB</code> 指向空闲任务。</li>
+    <li>在 <code>SVC_Handler</code> / <code>PendSV_Handler</code> / <code>SysTick_Handler</code> 上设置断点，能够命中，证明向量表与 port 层对接正确。</li>
+  </ol>
+
+  <p>占位 <code>main.c</code> 的形态可以非常简单，仅用于验收：</p>
+  <pre><code>#include "FreeRTOS.h"
+#include "task.h"
+
+int main(void)
+{
+    /* 环境搭建阶段：不创建业务任务，仅验证内核与 port 层链路 */
+    vTaskStartScheduler();
+
+    for (;;) {
+        /* 正常情况下不会到达这里 */
+    }
+}</code></pre>
+  <div class="note">
+    这段代码属于<strong>环境验收占位</strong>，不是学习示例。它不创建任何用户任务，
+    只启动调度器，由内核自动创建空闲任务，从而验证 SysTick、PendSV、SVC 是否正常工作。
+  </div>
+</section>
+
+<section id="examples">
+  <h2>9. 后续示例组织方式</h2>
+  <p>后续每学一章，在 <code>examples/</code> 下新建一个子目录，每个示例拥有独立的 <code>main.c</code> 和 <code>CMakeLists.txt</code>，并定义独立的可执行目标。</p>
+
+  <pre><code>examples/
+├── 01_task_create/
+│   ├── main.c
+│   └── CMakeLists.txt
+├── 02_queue/
+│   ├── main.c
+│   └── CMakeLists.txt
+├── 03_semaphore/
+│   ├── main.c
+│   └── CMakeLists.txt
+└── ...</code></pre>
+
+  <p>单个示例的 <code>CMakeLists.txt</code> 模板：</p>
+  <pre><code>add_executable(ex01_task_create main.c)
+
+target_link_libraries(ex01_task_create PRIVATE
+    freertos_kernel
+    bsp_mps2
+)</code></pre>
+
+  <p>根 <code>CMakeLists.txt</code> 通过变量控制构建范围，例如：</p>
+  <pre><code>set(BUILD_EXAMPLES "all" CACHE STRING "all 或某个示例目录名")
+
+if(BUILD_EXAMPLES STREQUAL "all")
+    # 后续逐个 add_subdirectory(examples/...)
+else()
+    add_subdirectory(examples/${BUILD_EXAMPLES})
+endif()</code></pre>
+
+  <div class="ok">
+    <strong>为什么不会混乱或冲突：</strong>
+    每个示例的 <code>main.c</code> 只属于它自己的可执行目标，不同示例不会被链接到同一个
+    <code>.elf</code> 中，因此不会出现多个 <code>main</code> 或符号重复定义。
+    学习第一章时只构建 <code>01_task_create</code>，调试器也只会面对这一个 ELF；
+    第二章切换到 <code>02_queue</code> 即可。示例之间完全隔离，Git 历史也按章节清晰可追溯。
+  </div>
+
+  <p>若某个示例需要不同的 <code>FreeRTOSConfig.h</code> 配置，可以在该示例目录下放置一份覆盖文件，并在其 <code>CMakeLists.txt</code> 中把该目录加入头文件搜索路径的最前面，使编译器优先找到它。否则统一使用 <code>config/FreeRTOSConfig.h</code>。</p>
+</section>
+
+<section id="git">
+  <h2>10. Git 提交建议</h2>
+  <p>建议按以下顺序分阶段提交，使每次提交职责单一、可回退：</p>
+  <ol>
+    <li><code>chore: init repo, add .gitignore and README</code></li>
+    <li><code>build: add CMake toolchain file and CMakePresets.json</code></li>
+    <li><code>bsp: add mps2-an385 startup, linker script, CMSIS headers from official demo</code></li>
+    <li><code>kernel: import FreeRTOS 202406.05 LTS Source</code></li>
+    <li><code>build: add FreeRTOS/CMakeLists.txt and bsp CMakeLists</code></li>
+    <li><code>config: add minimal FreeRTOSConfig.h</code></li>
+    <li><code>build: add placeholder main and root CMakeLists for environment verification</code></li>
+    <li><code>debug: add Cortex-Debug launch configuration</code></li>
+    <li><code>docs: document build and debug steps for Windows and macOS</code></li>
+  </ol>
+
+  <p><code>.gitignore</code> 至少忽略：</p>
+  <pre><code>build/
+.vscode/*.local.json
+.DS_Store
+Thumbs.db</code></pre>
+  <p>如果某一端需要本地覆盖 <code>launch.json</code>，可使用 <code>.git/info/exclude</code> 做本地忽略，避免修改仓库级 <code>.gitignore</code>。</p>
+</section>
+
+<section id="porting">
+  <h2>11. 移植到 STM32F103 的说明</h2>
+  <p>以 mps2-an385 为开发主线，后续迁移到 STM32F103 时，内核通用部分和 Cortex-M3 port 层可以直接复用，主要替换板级与配置相关内容：</p>
+  <table>
+    <thead>
+      <tr><th>部分</th><th>mps2-an385 现状</th><th>迁移到 STM32F103 时的处理</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>内核通用源码</td>
+        <td><code>tasks.c</code>、<code>queue.c</code>、<code>list.c</code> 等</td>
+        <td>原样复用</td>
+      </tr>
+      <tr>
+        <td>Cortex-M3 port 层</td>
+        <td><code>portable/GCC/ARM_CM3/port.c</code></td>
+        <td>原样复用（Cortex-M3 通用）</td>
+      </tr>
+      <tr>
+        <td>启动文件与向量表</td>
+        <td>官方 <code>startup_gcc.c</code></td>
+        <td>替换为 STM32F103 启动文件，仍需把 SVC / PendSV / SysTick 映射到 FreeRTOS port 函数</td>
+      </tr>
+      <tr>
+        <td>链接脚本</td>
+        <td><code>mps2_an385.ld</code></td>
+        <td>替换为 STM32F103 链接脚本，按实际 FLASH / RAM 调整</td>
+      </tr>
+      <tr>
+        <td>系统时钟初始化</td>
+        <td><code>SystemInit</code>（官方演示）</td>
+        <td>替换为 STM32 的时钟初始化（HSE / PLL 等）</td>
+      </tr>
+      <tr>
+        <td><code>FreeRTOSConfig.h</code></td>
+        <td>最小集合</td>
+        <td>大部分保留；修改 <code>configCPU_CLOCK_HZ</code>，核对 NVIC 优先级相关宏</td>
+      </tr>
+      <tr>
+        <td>外设驱动</td>
+        <td>UART 按需自己写</td>
+        <td>补充 STM32 的 GPIO / UART 等外设驱动</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note">
+    通过 mps2-an385 学到的向量表对接、<code>FreeRTOSConfig.h</code> 配置、
+    中断优先级概念、链接脚本与内存布局，都是迁移时真正需要理解的部分；
+    而内核机制本身可以原样带走。
+  </div>
+</section>
+
+<footer>
+  FreeRTOS QEMU Lab · 方案确认书 · 基于 202406.05 LTS 与 QEMU mps2-an385
+</footer>
+
+</div>
+</body>
+</html>
