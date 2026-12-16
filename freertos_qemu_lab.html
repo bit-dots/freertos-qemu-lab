@@ -228,7 +228,7 @@
       <tr>
         <td>FreeRTOS 版本</td>
         <td><strong>202406.05 LTS</strong></td>
-        <td>手动引入 <code>FreeRTOS/Source</code>；该 LTS 包不含示例工程，正好由自己组织</td>
+        <td>组件化引入官方 <code>FreeRTOS-Kernel</code> 仓库（V11.1.0，即 202406.05 LTS）；板级 Demo 参考取自 <code>CORTEX_MPS2_QEMU_IAR_GCC</code> 演示</td>
       </tr>
       <tr>
         <td>构建系统</td>
@@ -313,17 +313,25 @@
 │   └── FreeRTOSConfig.h            # 【自己写】最小可用内核配置
 │
 ├── FreeRTOS/
-│   ├── CMakeLists.txt              # 【自己写】内核静态库构建描述
-│   └── Source/                     # 【手动引入】FreeRTOS 202406.05 LTS 内核源码
-│       ├── include/
-│       ├── portable/
-│       │   ├── GCC/ARM_CM3/        # Cortex-M3 port 层
-│       │   └── MemMang/heap_4.c
-│       ├── tasks.c
-│       ├── queue.c
-│       ├── list.c
-│       ├── timers.c
-│       └── ...
+│   ├── FreeRTOS-Kernel/            # 【官方仓库】FreeRTOS 202406.05 LTS 内核源码（V11.1.0）
+│   │   ├── CMakeLists.txt          # 官方自带构建脚本（复用，不手写）
+│   │   ├── include/
+│   │   ├── portable/
+│   │   │   ├── GCC/ARM_CM3/        # Cortex-M3 port 层（已精简，仅留此 port）
+│   │   │   └── MemMang/            # heap_1 ~ heap_5（按 FREERTOS_HEAP 选用）
+│   │   ├── tasks.c
+│   │   ├── queue.c
+│   │   ├── list.c
+│   │   ├── timers.c
+│   │   └── ...
+│   └── demo/                       # 【官方演示，仅作 BSP 参考，不参与编译】
+│       └── CORTEX_MPS2_QEMU_IAR_GCC/
+│           ├── CMSIS/              # CMSIS / CMSDK 头文件参考
+│           ├── build/gcc/
+│           │   ├── startup_gcc.c   # 向量表 + Reset_Handler 参考
+│           │   ├── mps2_m3.ld      # FLASH / RAM 内存布局参考
+│           │   └── printf-stdarg.c # UART 打印驱动参考
+│           └── FreeRTOSConfig.h    # 官方针对 mps2-an385 的配置参考
 │
 ├── examples/                       # 学习示例区（环境阶段先预留，不写业务 Demo）
 │   └── .gitkeep
@@ -334,9 +342,9 @@
 
   <div class="warn">
     <strong>说明：</strong>
-    <code>FreeRTOS/Source/</code> 内是官方内核源码，原样引入；
-    <code>FreeRTOS/CMakeLists.txt</code> 是本项目自己编写的构建描述，用于把内核编译成静态库
-    <code>freertos_kernel</code>。二者职责不同，不要混淆。
+    <code>FreeRTOS/FreeRTOS-Kernel/</code> 内是官方内核源码，自带
+    <code>CMakeLists.txt</code>，本项目通过 <code>add_subdirectory</code> 直接复用官方构建集成；
+    <code>FreeRTOS/demo/</code> 是官方板级演示，仅作为 BSP 参考来源，不参与编译。二者职责不同，不要混淆。
   </div>
 </section>
 
@@ -348,14 +356,14 @@
     </thead>
     <tbody>
       <tr>
-        <td><code>FreeRTOS/Source/</code></td>
-        <td>官方 202406.05 LTS，手动引入</td>
-        <td>内核源码。重点阅读 <code>tasks.c</code>、<code>queue.c</code>、<code>list.c</code>，以及 <code>portable/GCC/ARM_CM3/port.c</code></td>
+        <td><code>FreeRTOS/FreeRTOS-Kernel/</code></td>
+        <td>官方 202406.05 LTS 仓库（V11.1.0）</td>
+        <td>内核源码。重点阅读 <code>tasks.c</code>、<code>queue.c</code>、<code>list.c</code>，以及 <code>portable/GCC/ARM_CM3/port.c</code>；自带 <code>CMakeLists.txt</code>，复用官方构建集成</td>
       </tr>
       <tr>
-        <td><code>FreeRTOS/CMakeLists.txt</code></td>
-        <td>自己写</td>
-        <td>把内核编译为静态库 <code>freertos_kernel</code>，指定头文件路径与移植层路径</td>
+        <td><code>FreeRTOS/demo/CORTEX_MPS2_QEMU_IAR_GCC/</code></td>
+        <td>官方演示（板级参考）</td>
+        <td>BSP 参考来源：CMSIS 头、<code>startup_gcc.c</code>、<code>mps2_m3.ld</code>、<code>printf-stdarg.c</code>、<code>FreeRTOSConfig.h</code>。不参与编译，供 <code>bsp/</code> 复用</td>
       </tr>
       <tr>
         <td><code>config/FreeRTOSConfig.h</code></td>
@@ -460,7 +468,7 @@ set(CMAKE_SIZE arm-none-eabi-size)</code></pre>
   <ul>
     <li>设置 <code>CMAKE_TOOLCHAIN_FILE</code> 指向 <code>cmake/arm-none-eabi.cmake</code>（也可在预设中指定）。</li>
     <li>定义全局编译选项：<code>-mcpu=cortex-m3 -mthumb -ffreestanding -Os -g3 -ffunction-sections -fdata-sections -Wall</code>。</li>
-    <li>通过 <code>add_subdirectory(FreeRTOS)</code> 引入内核静态库。</li>
+    <li>通过 <code>add_subdirectory(FreeRTOS/FreeRTOS-Kernel)</code> 引入内核静态库。</li>
     <li>通过 <code>add_subdirectory(bsp/mps2-an385)</code> 引入板级支持库。</li>
     <li>通过变量控制示例构建范围，例如 <code>BUILD_EXAMPLES</code>：环境阶段可以不构建任何示例，只构建一个占位可执行目标用于验收。</li>
     <li>最终可执行目标链接选项包含：<code>-T bsp/mps2-an385/mps2_an385.ld -nostartfiles -specs=nano.specs -Wl,--gc-sections</code>。</li>
@@ -474,21 +482,17 @@ set(CMAKE_SIZE arm-none-eabi-size)</code></pre>
     或在 <code>uart.c</code> 中自行实现最小 syscall 桩。
   </div>
 
-  <h3>5.3 内核静态库 <code>FreeRTOS/CMakeLists.txt</code> 要点</h3>
-  <p>源文件至少包含：<code>tasks.c</code>、<code>list.c</code>、<code>queue.c</code>、<code>portable/GCC/ARM_CM3/port.c</code>、<code>portable/MemMang/heap_4.c</code>。若开启 <code>configUSE_TIMERS</code>，再加入 <code>timers.c</code>。</p>
-  <pre><code>add_library(freertos_kernel STATIC
-    Source/tasks.c
-    Source/list.c
-    Source/queue.c
-    Source/portable/GCC/ARM_CM3/port.c
-    Source/portable/MemMang/heap_4.c
-)
+  <h3>5.3 内核集成 <code>FreeRTOS/FreeRTOS-Kernel</code> 要点</h3>
+  <p>复用官方自带 <code>CMakeLists.txt</code>，源文件由脚本依据 <code>FREERTOS_PORT</code> 与 <code>FREERTOS_HEAP</code> 自动选择，无需手动列举。</p>
+  <pre><code>add_library(freertos_config INTERFACE)
+target_include_directories(freertos_config INTERFACE ${CMAKE_SOURCE_DIR}/config)
 
-target_include_directories(freertos_kernel PUBLIC
-    Source/include
-    Source/portable/GCC/ARM_CM3
-    ${CMAKE_SOURCE_DIR}/config
-)</code></pre>
+set(FREERTOS_PORT "GCC_ARM_CM3" CACHE STRING "" FORCE)  # Cortex-M3 port 层
+set(FREERTOS_HEAP "4" CACHE STRING "" FORCE)            # 使用 heap_4.c
+
+add_subdirectory(FreeRTOS/FreeRTOS-Kernel freertos_kernel)
+
+target_link_libraries(${PROJECT_NAME} freertos_kernel freertos_config)</code></pre>
 
   <h3>5.4 <code>CMakePresets.json</code> 示例</h3>
   <pre><code>{
@@ -681,8 +685,8 @@ endif()</code></pre>
     <li><code>chore: init repo, add .gitignore and README</code></li>
     <li><code>build: add CMake toolchain file and CMakePresets.json</code></li>
     <li><code>bsp: add mps2-an385 startup, linker script, CMSIS headers from official demo</code></li>
-    <li><code>kernel: import FreeRTOS 202406.05 LTS Source</code></li>
-    <li><code>build: add FreeRTOS/CMakeLists.txt and bsp CMakeLists</code></li>
+    <li><code>kernel: import FreeRTOS-Kernel V11.1.0 (202406.05 LTS) and demo reference</code></li>
+    <li><code>build: add bsp CMakeLists and root CMakeLists reusing official kernel CMake</code></li>
     <li><code>config: add minimal FreeRTOSConfig.h</code></li>
     <li><code>build: add placeholder main and root CMakeLists for environment verification</code></li>
     <li><code>debug: add Cortex-Debug launch configuration</code></li>
