@@ -44,20 +44,19 @@
 
 #define configUSE_PREEMPTION                     1
 #define configUSE_IDLE_HOOK                      0
-#define configUSE_TICK_HOOK                      1
+#define configUSE_TICK_HOOK                      0
 #define configCPU_CLOCK_HZ                       ( ( unsigned long ) 25000000 )
 #define configTICK_RATE_HZ                       ( ( TickType_t ) 1000 )
 #define configMINIMAL_STACK_SIZE                 ( ( unsigned short ) 80 )
 #define configTOTAL_HEAP_SIZE                    ( ( size_t ) ( 60 * 1024 ) )
 #define configMAX_TASK_NAME_LEN                  ( 12 )
-#define configUSE_TRACE_FACILITY                 0
-#define configUSE_16_BIT_TICKS                   0
+#define configTICK_TYPE_WIDTH_IN_BITS            TICK_TYPE_WIDTH_32_BITS
 #define configIDLE_SHOULD_YIELD                  0
 #define configUSE_CO_ROUTINES                    0
 #define configUSE_MUTEXES                        1
 #define configUSE_RECURSIVE_MUTEXES              1
-#define configCHECK_FOR_STACK_OVERFLOW           2
-#define configUSE_MALLOC_FAILED_HOOK             1
+#define configCHECK_FOR_STACK_OVERFLOW           0
+#define configUSE_MALLOC_FAILED_HOOK             0
 #define configUSE_QUEUE_SETS                     1
 #define configUSE_COUNTING_SEMAPHORES            1
 
@@ -112,24 +111,17 @@
  * version. */
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION          1
 
-/* The Win32 target is capable of running all the tests tasks at the same
- * time. */
-#define configRUN_ADDITIONAL_TESTS                       1
 
-/* The test that checks the trigger level on stream buffers requires an
- * allowable margin of error on slower processors (slower than the Win32
- * machine on which the test is developed). */
-#define configSTREAM_BUFFER_TRIGGER_LEVEL_TEST_MARGIN    4
 
-#ifndef __IASMARM__ /* Prevent C code being included in IAR asm files. */
-    void vAssertCalled( const char * pcFileName,
-                        uint32_t ulLine );
-    #define configASSERT( x )    if( ( x ) == 0 ) vAssertCalled( __FILE__, __LINE__ );
-#endif
 
-#define intqHIGHER_PRIORITY      ( configMAX_PRIORITIES - 5 )
-#define bktPRIMARY_PRIORITY      ( configMAX_PRIORITIES - 3 )
-#define bktSECONDARY_PRIORITY    ( configMAX_PRIORITIES - 4 )
+// #ifndef __IASMARM__ /* Prevent C code being included in IAR asm files. */
+//     void vAssertCalled( const char * pcFileName,
+//                         uint32_t ulLine );
+//     #define configASSERT( x )    if( ( x ) == 0 ) vAssertCalled( __FILE__, __LINE__ );
+// #endif
+
+// 断言失败：触发断点并停在此处，便于 GDB 定位
+#define configASSERT( x )    if( ( x ) == 0 ) { __asm volatile( "bkpt #0" ); for( ;; ); }
 
 #define configENABLE_BACKWARD_COMPATIBILITY 0
 
