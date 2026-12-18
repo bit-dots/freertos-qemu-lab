@@ -196,7 +196,7 @@
     <li><a href="#vscode">VSCode 与 Cortex-Debug</a></li>
     <li><a href="#config">FreeRTOSConfig.h 最小集合</a></li>
     <li><a href="#acceptance">环境搭建验收标准</a></li>
-    <li><a href="#examples">后续示例组织方式</a></li>
+    <li><a href="#labs">后续实验组织方式</a></li>
     <li><a href="#git">Git 提交建议</a></li>
     <li><a href="#porting">移植到 STM32F103 的说明</a></li>
   </ol>
@@ -207,7 +207,7 @@
   <p>
     <strong>freertos-qemu-lab</strong> 是一个从零搭建的 FreeRTOS 学习实验工程。
     核心目标是：在不依赖真实硬件的前提下，通过 QEMU 仿真 Cortex-M3 目标，
-    亲手完成内核引入、配置、构建、调试链路的搭建，并按章节组织大量小示例。
+    亲手完成内核引入、配置、构建、调试链路的搭建，并按章节组织大量小实验。
   </p>
 
   <table>
@@ -256,9 +256,9 @@
         <td>环境搭建阶段不强制实现；后续需要打印时，在 <code>bsp/mps2-an385/uart.c</code> 写最小轮询发送驱动</td>
       </tr>
       <tr>
-        <td>示例组织</td>
-        <td><code>examples/&lt;阶段&gt;/</code>，每个示例独立可执行目标</td>
-        <td>每个示例有自己的 <code>main.c</code> 与 <code>CMakeLists.txt</code>，从根上避免符号冲突</td>
+        <td>实验组织</td>
+        <td><code>labs/&lt;阶段&gt;/</code>，每个实验独立可执行目标</td>
+        <td>每个实验有自己的 <code>main.c</code> 与 <code>CMakeLists.txt</code>，从根上避免符号冲突</td>
       </tr>
       <tr>
         <td>环境搭建阶段范围</td>
@@ -333,8 +333,10 @@
 │           │   └── printf-stdarg.c # UART 打印驱动参考
 │           └── FreeRTOSConfig.h    # 官方针对 mps2-an385 的配置参考
 │
-├── examples/                       # 学习示例区（环境阶段先预留，不写业务 Demo）
-│   └── .gitkeep
+├── labs/                           # 学习实验区（按章节组织的动手实验）
+│   └── 00-hello_freertos/          # 环境验收占位：hello FreeRTOS
+│       ├── main.c
+│       └── CMakeLists.txt
 │
 └── .vscode/
     └── launch.json                 # Cortex-Debug 调试配置
@@ -398,7 +400,7 @@
       <tr>
         <td><code>CMakeLists.txt</code>（根）</td>
         <td>自己写</td>
-        <td>组织 <code>freertos_kernel</code>、<code>bsp_mps2</code>、示例目标；设置全局编译选项</td>
+        <td>组织 <code>freertos_kernel</code>、<code>bsp_mps2</code>、实验目标；设置全局编译选项</td>
       </tr>
       <tr>
         <td><code>CMakePresets.json</code></td>
@@ -470,7 +472,7 @@ set(CMAKE_SIZE arm-none-eabi-size)</code></pre>
     <li>定义全局编译选项：<code>-mcpu=cortex-m3 -mthumb -ffreestanding -Os -g3 -ffunction-sections -fdata-sections -Wall</code>。</li>
     <li>通过 <code>add_subdirectory(FreeRTOS/FreeRTOS-Kernel)</code> 引入内核静态库。</li>
     <li>通过 <code>add_subdirectory(bsp/mps2-an385)</code> 引入板级支持库。</li>
-    <li>通过变量控制示例构建范围，例如 <code>BUILD_EXAMPLES</code>：环境阶段可以不构建任何示例，只构建一个占位可执行目标用于验收。</li>
+    <li>通过变量控制实验构建范围，例如 <code>BUILD_LABS</code>：环境阶段可以不构建任何实验，只构建一个占位可执行目标用于验收。</li>
     <li>最终可执行目标链接选项包含：<code>-T bsp/mps2-an385/mps2_an385.ld -nostartfiles -specs=nano.specs -Wl,--gc-sections</code>。</li>
   </ul>
 
@@ -629,16 +631,19 @@ int main(void)
     }
 }</code></pre>
   <div class="note">
-    这段代码属于<strong>环境验收占位</strong>，不是学习示例。它不创建任何用户任务，
+    这段代码属于<strong>环境验收占位</strong>，不是学习实验。它不创建任何用户任务，
     只启动调度器，由内核自动创建空闲任务，从而验证 SysTick、PendSV、SVC 是否正常工作。
   </div>
 </section>
 
-<section id="examples">
-  <h2>9. 后续示例组织方式</h2>
-  <p>后续每学一章，在 <code>examples/</code> 下新建一个子目录，每个示例拥有独立的 <code>main.c</code> 和 <code>CMakeLists.txt</code>，并定义独立的可执行目标。</p>
+<section id="labs">
+  <h2>9. 后续实验组织方式</h2>
+  <p>后续每学一章，在 <code>labs/</code> 下新建一个子目录，每个实验拥有独立的 <code>main.c</code> 和 <code>CMakeLists.txt</code>，并定义独立的可执行目标。</p>
 
-  <pre><code>examples/
+  <pre><code>labs/
+├── 00-hello_freertos/
+│   ├── main.c
+│   └── CMakeLists.txt
 ├── 01_task_create/
 │   ├── main.c
 │   └── CMakeLists.txt
@@ -650,7 +655,7 @@ int main(void)
 │   └── CMakeLists.txt
 └── ...</code></pre>
 
-  <p>单个示例的 <code>CMakeLists.txt</code> 模板：</p>
+  <p>单个实验的 <code>CMakeLists.txt</code> 模板：</p>
   <pre><code>add_executable(ex01_task_create main.c)
 
 target_link_libraries(ex01_task_create PRIVATE
@@ -659,23 +664,23 @@ target_link_libraries(ex01_task_create PRIVATE
 )</code></pre>
 
   <p>根 <code>CMakeLists.txt</code> 通过变量控制构建范围，例如：</p>
-  <pre><code>set(BUILD_EXAMPLES "all" CACHE STRING "all 或某个示例目录名")
+  <pre><code>set(BUILD_LABS "all" CACHE STRING "all 或某个实验目录名")
 
-if(BUILD_EXAMPLES STREQUAL "all")
-    # 后续逐个 add_subdirectory(examples/...)
+if(BUILD_LABS STREQUAL "all")
+    # 后续逐个 add_subdirectory(labs/...)
 else()
-    add_subdirectory(examples/${BUILD_EXAMPLES})
+    add_subdirectory(labs/${BUILD_LABS})
 endif()</code></pre>
 
   <div class="ok">
     <strong>为什么不会混乱或冲突：</strong>
-    每个示例的 <code>main.c</code> 只属于它自己的可执行目标，不同示例不会被链接到同一个
+    每个实验的 <code>main.c</code> 只属于它自己的可执行目标，不同实验不会被链接到同一个
     <code>.elf</code> 中，因此不会出现多个 <code>main</code> 或符号重复定义。
     学习第一章时只构建 <code>01_task_create</code>，调试器也只会面对这一个 ELF；
-    第二章切换到 <code>02_queue</code> 即可。示例之间完全隔离，Git 历史也按章节清晰可追溯。
+    第二章切换到 <code>02_queue</code> 即可。实验之间完全隔离，Git 历史也按章节清晰可追溯。
   </div>
 
-  <p>若某个示例需要不同的 <code>FreeRTOSConfig.h</code> 配置，可以在该示例目录下放置一份覆盖文件，并在其 <code>CMakeLists.txt</code> 中把该目录加入头文件搜索路径的最前面，使编译器优先找到它。否则统一使用 <code>config/FreeRTOSConfig.h</code>。</p>
+  <p>若某个实验需要不同的 <code>FreeRTOSConfig.h</code> 配置，可以在该实验目录下放置一份覆盖文件，并在其 <code>CMakeLists.txt</code> 中把该目录加入头文件搜索路径的最前面，使编译器优先找到它。否则统一使用 <code>config/FreeRTOSConfig.h</code>。</p>
 </section>
 
 <section id="git">
