@@ -13,3 +13,9 @@ target_link_libraries( hello_freertos PRIVATE
     freertos_kernel
     bsp_mps2
 )
+
+# 把 .elf 转成可烧录的 .bin
+add_custom_command(TARGET hello_freertos POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:hello_freertos> hello_freertos.bin
+    COMMAND ${CMAKE_SIZE} $<TARGET_FILE:hello_freertos>
+)
