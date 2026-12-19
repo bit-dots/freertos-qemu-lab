@@ -29,6 +29,8 @@ add_compile_options(
 
 # 全局链接选项
 add_link_options(
+    -mcpu=cortex-m3
+    -mthumb
     -nostartfiles
     --specs=nano.specs
     --specs=nosys.specs
