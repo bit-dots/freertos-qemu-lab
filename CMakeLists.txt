@@ -4,7 +4,7 @@ project(freertos_qemu_lab C)
 # 内核的前置配置
 # 定义接口库，用于包含FreeRTOSConfig.h
 add_library(freertos_config INTERFACE)
-target_include_directories(freertos_config SYSTEM
+target_include_directories(freertos_config SYSTEM INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/config
 )
 
