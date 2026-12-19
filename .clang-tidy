@@ -1,0 +1,46 @@
+Checks: >
+  -*,
+  -clang-diagnostic-*,
+  clang-analyzer-core.*,
+  readability-braces-around-statements,
+  readability-identifier-naming.*,
+  readability-duplicate-include,
+  readability-implicit-bool-conversion,
+  bugprone-macro-parentheses,
+  bugprone-macro-repeated-side-effects,
+  bugprone-bool-pointer-implicit-conversion,
+  bugprone-misplaced-widening-cast,
+  bugprone-suspicious-memset-usage,
+  misc-unused-parameters,
+  misc-redundant-expression
+
+WarningsAsErrors: ""
+
+# 明确禁用系统头文件分析
+SystemHeaders: false
+
+CheckOptions:
+  - key: readability-braces-around-statements.ShortStatementLines
+    value: "1"
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  - key: readability-identifier-naming.VariableCase
+    value: lower_case
+  - key: readability-identifier-naming.GlobalVariableCase
+    value: lower_case
+  - key: readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+  - key: readability-non-const-parameter
+    value: "true"
+  - key: google-readability-casting
+    value: "true"
+  - key: bugprone-macro-parentheses
+    value: "true"
+  - key: bugprone-macro-repeated-side-effects
+    value: "true"
+  - key: bugprone-bool-pointer-implicit-conversion
+    value: "true"
+  - key: bugprone-misplaced-widening-cast
+    value: "true"
+  - key: misc-unused-parameters
+    value: "true"
