@@ -38,7 +38,7 @@ typedef struct
 } UART_InitTypeDef;
 
 void     uart_struct_init( UART_InitTypeDef *init );
-void     uart_init( CMSDK_UART_TypeDef *uart, UART_InitTypeDef *init );
+void     uart_init( CMSDK_UART_TypeDef *UARTRX, UART_InitTypeDef *UART_InitStruct );
 void     uart_cmd( CMSDK_UART_TypeDef *uart, uint32_t mode, UART_State state );
 void     uart_send_data( CMSDK_UART_TypeDef *uart, uint8_t data );
 uint8_t  uart_recv_data( CMSDK_UART_TypeDef *uart );

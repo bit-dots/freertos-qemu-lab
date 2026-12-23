@@ -25,7 +25,7 @@
  *        that contains the configuration parameters for the UART peripheral.
  * @return None
  */
-void uart_init( CMSDK_UART_TypeDef *UARTRX, UART_InitTypeDef *UART_InitStruct)
+void uart_init( CMSDK_UART_TypeDef *UARTRX, UART_InitTypeDef *UART_InitStruct )
 {
     UARTRX->BAUDDIV = CMSDK_UART_PCLK_HZ / UART_InitStruct->uart_baud;
     UARTRX->CTRL    = UART_InitStruct->uart_mode;
