@@ -39,6 +39,7 @@ add_link_options(
 
 # 引入各组件
 add_subdirectory(FreeRTOS/FreeRTOS-Kernel) # FreeRTOS内核
+add_subdirectory(runtime)                  # 运行时支持（newlib syscall 桩）
 add_subdirectory(bsp/mps2-an385)           # 板级支持包
 add_subdirectory(bsp/cmsdk-std-driver)     # CMSDK 外设标准库
 add_subdirectory(drivers)                  # 设备驱动层
