@@ -10,7 +10,8 @@
             "type": "pickString",
             "description": "选择要运行的固件（相对 build/labs 的路径，不含 .elf 后缀）",
             "options": [
-                "00-hello-freertos/hello_freertos"
+                "00-hello-freertos/hello_freertos",
+                "01-task-management/01-create/task_create"
             ],
             "default": "00-hello-freertos/hello_freertos"
         }
