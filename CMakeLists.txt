@@ -43,4 +43,11 @@ add_subdirectory(runtime)                  # 运行时支持（newlib syscall �
 add_subdirectory(bsp/mps2-an385)           # 板级支持包
 add_subdirectory(bsp/cmsdk-std-driver)     # CMSDK 外设标准库
 add_subdirectory(drivers)                  # 设备驱动层
-add_subdirectory(labs/00-hello-freertos)   # 应用
+
+set(BUILD_LABS "all" CACHE STRING "Build all labs or specific lab with lab folder name")
+if(BUILD_LABS STREQUAL "all")
+    add_subdirectory(labs/00-hello-freertos)
+    add_subdirectory(labs/01-task-management/01-create)
+else()
+    add_subdirectory(labs/${BUILD_LABS})
+endif()
