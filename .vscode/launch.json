@@ -1,0 +1,25 @@
+{
+    // 调试 mps2-an385（QEMU + Cortex-Debug）
+    // 使用：底部状态栏 CMake Tools 选中要调试的 target → F5 启动调试
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug mps2-an385 (QEMU)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "qemu",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "serverpath": "qemu-system-arm",
+            "serverArgs": [
+                "-machine", "mps2-an385",
+                "-cpu", "cortex-m3",
+                "-nographic",
+                "-kernel", "${command:cmake.launchTargetPath}"
+            ],
+            "showDevDebugOutput": "raw",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "build"
+        }
+    ]
+}
