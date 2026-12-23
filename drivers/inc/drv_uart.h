@@ -10,9 +10,10 @@
 #ifndef DRV_UART_H
 #define DRV_UART_H
 
-#include "cmsdk_uart.h"
+#include <stdint.h>
 
-
+void drv_uart_init(void);
+void drv_uart_send(uint8_t *data, uint32_t len);
 
 
 
