@@ -6,7 +6,7 @@
 /******************************* private variables define start ******************************/
 static const char *pcTextForTask1 = "Task 1 is running";
 static const char *pcTextForTask2 = "Task 2 is running";
-/******************************* private variables define end ******************************/
+/******************************* private variables define end *******************************/
 
 void vTaskFunction(void *pvParameters)
 {
