@@ -12,7 +12,8 @@
             "options": [
                 "00-hello-freertos/hello_freertos",
                 "01-task-management/01-create/task_create",
-                "01-task-management/02-parameter/task_parameter"
+                "01-task-management/02-parameter/task_parameter",
+                "01-task-management/03-priority/task_priority",
             ],
             "default": "00-hello-freertos/hello_freertos"
         }
