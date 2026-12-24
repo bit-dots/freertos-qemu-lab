@@ -48,6 +48,7 @@ set(BUILD_LABS "all" CACHE STRING "Build all labs or specific lab with lab folde
 if(BUILD_LABS STREQUAL "all")
     add_subdirectory(labs/00-hello-freertos)
     add_subdirectory(labs/01-task-management/01-create)
+    add_subdirectory(labs/01-task-management/02-parameter)
 else()
     add_subdirectory(labs/${BUILD_LABS})
 endif()
