@@ -15,6 +15,7 @@
                 "01-task-management/02-parameter/task_parameter",
                 "01-task-management/03-priority/task_priority",
                 "01-task-management/04-relative-delay/task_relative_delay",
+                "01-task-management/05-absolute-delay/task_absolute_delay",
             ],
             "default": "00-hello-freertos/hello_freertos"
         }
