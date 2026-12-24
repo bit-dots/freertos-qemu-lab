@@ -16,6 +16,8 @@
                 "01-task-management/03-priority/task_priority",
                 "01-task-management/04-relative-delay/task_relative_delay",
                 "01-task-management/05-absolute-delay/task_absolute_delay",
+                "01-task-management/06-blocking-nonblocking/task_blocking_nonblocking",
+                
             ],
             "default": "00-hello-freertos/hello_freertos"
         }
