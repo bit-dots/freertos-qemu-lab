@@ -7,7 +7,7 @@ target_link_libraries( task_blocking_nonblocking PRIVATE
     freertos_kernel
     bsp_mps2
     drivers
-    newlib_syscalls
+    runtime
 )
 
 add_custom_command(TARGET task_blocking_nonblocking POST_BUILD

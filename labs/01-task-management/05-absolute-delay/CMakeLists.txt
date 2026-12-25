@@ -6,7 +6,7 @@ target_link_libraries( task_absolute_delay PRIVATE
     freertos_kernel
     bsp_mps2
     drivers
-    newlib_syscalls
+    runtime
 )
 
 add_custom_command(TARGET task_absolute_delay POST_BUILD
