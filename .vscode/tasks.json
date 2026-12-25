@@ -17,7 +17,7 @@
                 "01-task-management/04-relative-delay/task_relative_delay",
                 "01-task-management/05-absolute-delay/task_absolute_delay",
                 "01-task-management/06-blocking-nonblocking/task_blocking_nonblocking",
-                
+                "01-task-management/07-idle-task-hook/task_idle_hook",
             ],
             "default": "00-hello-freertos/hello_freertos"
         }
